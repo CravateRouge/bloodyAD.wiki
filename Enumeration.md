@@ -75,7 +75,7 @@ sAMAccountName: unix
 
 ## Get all DNS record from AD
 ```
-> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get dnsDump --detail
+> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get dnsDump
 
 domain: _msdcs.crash.lab
 NS: dc.crash.lab
