@@ -23,7 +23,7 @@ minPwdLength: 7
 
 ## Get all users
 ```
-> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get children 'DC=crash,DC=lab' --type user
+> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get children --otype useronly
 
 distinguishedName: CN=Administrator,CN=Users,DC=crash,DC=lab
 
@@ -33,7 +33,7 @@ distinguishedName: CN=Guest,CN=Users,DC=crash,DC=lab
 
 ## Get all computers
 ```
-> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get children 'DC=crash,DC=lab' --type computer
+> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get children --otype computer
 
 distinguishedName: CN=DC,OU=Domain Controllers,DC=crash,DC=lab
 
@@ -44,7 +44,7 @@ distinguishedName: CN=ADCS,CN=Computers,DC=crash,DC=lab
 
 ## Get all containers
 ```
-> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get children 'DC=crash,DC=lab' --type container
+> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get children --otype container
 
 distinguishedName: CN=Users,DC=crash,DC=lab     
 

@@ -55,27 +55,14 @@ List children for a given target object:
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get children -h
 
-usage: bloodyAD get children [-h] [--type TYPE] [--direct] target
-
-positional arguments:
-  target       sAMAccountName, DN, GUID or SID of the target
+usage: bloodyAD.py get children [-h] [--target TARGET] [--otype OTYPE] [--direct]
 
 options:
-  -h, --help   show this help message and exit
-  --type TYPE  objectClass of object to fetch: user, computer, group, organizationalUnit, container, groupPolicyContainer, etc (default: *)
-  --direct     Fetch only direct children of target (default: False)
-```
-
-E.g., enumerating specific type of objects under the domain object:
-```ps1
-# Get all users of the domain
-bloodyAD -u john.doe -d bloody -p Password512! --host 192.168.10.2 get children 'DC=bloody,DC=local' --type user
-
-# Get all computers of the domain
-bloodyAD -u john.doe -d bloody -p Password512! --host 192.168.10.2 get children 'DC=bloody,DC=local' --type computer
-
-# Get all containers of the domain
-bloodyAD -u john.doe -d bloody -p Password512! --host 192.168.10.2 get children 'DC=bloody,DC=local' --type container
+  -h, --help       show this help message and exit
+  --target TARGET  sAMAccountName, DN, GUID or SID of the target (default: DOMAIN)
+  --otype OTYPE    special keyword "useronly" or objectClass of objects to fetch e.g. user, computer, group, organizationalUnit, container, groupPolicyContainer, msDS-
+                   GroupManagedServiceAccount, etc (default: *)
+  --direct         Fetch only direct children of target (default: False)
 ```
 
 ### get dnsDump
@@ -121,7 +108,7 @@ positional arguments:
 options:
   -h, --help    show this help message and exit
   --attr ATTR   name of the attribute to retrieve, retrieves all the attributes by default (default: *)
-  --resolve-sd  if set, permissions linked to a security descriptor will be resolved (see wiki/Access-Control for more information) (default:
+  --resolve-sd  if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default:
                 False)
   --raw         if set, will return attributes as sent by the server without any formatting, binary data will be outputted in base64 (default: False)
 ```
@@ -152,7 +139,7 @@ options:
   -h, --help       show this help message and exit
   --filter FILTER  filter to apply to the LDAP search (see Microsoft LDAP filter syntax) (default: (objectClass=*))
   --attr ATTR      attributes to retrieve separated by a comma (default: *)
-  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see wiki/Access-Control for more information)
+  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information)
                    (default: False)
   --raw            if set, will return attributes as sent by the server without any formatting, binary data will be outputed in base64 (default: False)
 ```
