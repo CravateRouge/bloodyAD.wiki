@@ -32,7 +32,7 @@ Constant names outputed tend to be as close as possible from original names whil
 | LIST_OBJECT | RIGHT_DS_LIST_OBJECT | If both set on parent and object, makes object visible even if LIST_CHILD not set. Works only if dSHeuristics third bit sets to 1 |
 | READ_PROP | RIGHT_DS_READ_PROPERTY | Read object properties (SD not included) |
 | READ_SD | RIGHT_READ_CONTROL | Read Security Descriptor (SACL not included) |
-| WRITE_VALIDATED | RIGHT_DS_WRITE_PROPERTY_EXTENDED | Write only validated attributes (see [MS-ADTS] - 5.1.3.2 for validated write list) |
+| WRITE_VALIDATED | RIGHT_DS_WRITE_PROPERTY_EXTENDED | Write only validated attributes (see [MS-ADTS] - 5.1.3.2.2 for validated write list) |
 | WRITE_PROP | RIGHT_DS_WRITE_PROPERTY | Write properties (SD not included) |
 | WRITE_DACL | RIGHT_WRITE_DAC | Modify SD DACL a.k.a object permissions |
 | WRITE_OWNER | RIGHT_WRITE_OWNER | Set self as owner (can't set others as owners) |
