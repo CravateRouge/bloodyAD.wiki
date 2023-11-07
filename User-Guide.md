@@ -173,8 +173,37 @@ set commands:
     owner               Changes target ownership with provided owner (WriteOwner permission required)
     password            Change password of a user/computer
 ```
+
 ### set object
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set object -h
+
+usage: bloodyAD set object [-h] [-v V] target attribute
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+  attribute   name of the attribute
+
+options:
+  -h, --help  show this help message and exit
+  -v V        add value if attribute doesn't exist, replace value if attribute exists, delete if no value given, can be called multiple times if multiple values to set (e.g -v HOST/janettePC -v HOST/janettePC.bloody.local) (default: None)
+```
+
 ### set owner
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set owner -h
+usage: bloodyAD set owner [-h] target owner
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+  owner       sAMAccountName, DN, GUID or SID of the new owner
+
+options:
+  -h, --help  show this help message and exit
+```
+> [!WARNING]
+> If you only have [WRITE_OWNER](https://github.com/CravateRouge/bloodyAD/wiki/Access-Control#rights) you can only set yourself as owner. You must have DS-Set-Owner on the domain or SE_TAKE_OWNERSHIP_PRIVILEGE to set any other users as owners (see [MS-ADTS] 6.1.3.5)
+ 
 ### set password
 ```ps1
 $ bloodyAD --host 172.16.1.15 -d bloody.local -u jane.doe -p :70016778cb0524c799ac25b439bd6a31 set password -h
@@ -188,6 +217,9 @@ options:
   -h, --help         show this help message and exit
   --oldpass OLDPASS  old password of the target, mandatory if you don't have "change password" permission on the target (default: None)
 ```
+> [!NOTE]
+> You can use `oldpass` to change the password of another user without having any special right on it.
+> (Useful when the target is locked because the password is expired)
 
 ## add Commands
 ```ps1
@@ -210,15 +242,147 @@ add commands:
     uac                 Adds property flags altering user/computer object behavior
     user                Adds a new user
 ```
+
 ### add computer
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add computer -h
+usage: bloodyAD add computer [-h] [--ou OU] hostname password
+
+positional arguments:
+  hostname    computer name (without trailing $)
+  password    password for computer
+
+options:
+  -h, --help  show this help message and exit
+  --ou OU     Organizational Unit for computer (default: DefaultOU)
+```
+
 ### add dcsync
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add dcsync -h
+usage: bloodyAD add dcsync [-h] trustee
+
+positional arguments:
+  trustee     sAMAccountName, DN, GUID or SID of the trustee
+
+options:
+  -h, --help  show this help message and exit
+```
+
 ### add dnsRecord
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add dnsRecord -h
+usage: bloodyAD add dnsRecord [-h] [--dnstype {A,AAAA,CNAME,MX,PTR,SRV,TXT}] [--zone ZONE] [--ttl TTL] [--preference PREFERENCE] [--port PORT]
+                              [--priority PRIORITY] [--weight WEIGHT] [--forest]
+                              name data
+
+positional arguments:
+  name                  name of the dnsNode object (hostname) which will contain the new record
+  data                  DNS record data, for most record types this will be the destination hostname or IP address, for TXT records this can be used for text
+
+options:
+  -h, --help            show this help message and exit
+  --dnstype {A,AAAA,CNAME,MX,PTR,SRV,TXT}
+                        DNS record type (default: A)
+  --zone ZONE           DNS zone (default: CurrentDomain)
+  --ttl TTL             DNS record TTL, time in seconds the record stays in DNS caches, must be low if you want to propagate record updates quickly
+                        (default: 300)
+  --preference PREFERENCE
+                        DNS MX record preference, must be lower than the concurrent records to be chosen (default: 10)
+  --port PORT           listening port of the service in a DNS SRV record (default: None)
+  --priority PRIORITY   priority of a DNS SRV record against concurrent, must be lower to be chosen, if identical to others, highest weight will be chosen
+                        (default: 10)
+  --weight WEIGHT       weight of a DNS SRV record against concurrent, must be higher with the lowest priority to be chosen (default: 60)
+  --forest              if set, registers dns record in forest instead of domain (default: False)
+```
+
+Simplest usage:
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add dnsRecord test.bloody.local 8.8.8.8
+```
+
 ### add genericAll
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add genericAll -h
+usage: bloodyAD add genericAll [-h] target trustee
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+  trustee     sAMAccountName, DN, GUID or SID of the trustee which will have full control on target
+
+options:
+  -h, --help  show this help message and exit
+```
+
 ### add groupMember
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add groupMember -h
+usage: bloodyAD add groupMember [-h] group member
+
+positional arguments:
+  group       sAMAccountName, DN, GUID or SID of the group
+  member      sAMAccountName, DN, GUID or SID of the member
+
+options:
+  -h, --help  show this help message and exit
+```
+> [!NOTE]
+> Support Foreign Users
+
 ### add rbcd
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add rbcd -h
+usage: bloodyAD add rbcd [-h] target service
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+  service     sAMAccountName, DN, GUID or SID of the service account
+
+options:
+  -h, --help  show this help message and exit
+```
+
 ### add shadowCredentials
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add shadowCredentials -h
+usage: bloodyAD add shadowCredentials [-h] [--path PATH] target
+
+positional arguments:
+  target       sAMAccountName, DN, GUID or SID of the target
+
+options:
+  -h, --help   show this help message and exit
+  --path PATH  filepath for the generated Key Credentials certificate (default: CurrentPath)
+```
+
 ### add uac
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add uac -h
+usage: bloodyAD add uac [-h] [-f F] target
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+
+options:
+  -h, --help  show this help message and exit
+  -f F        name of property flag to add, can be called multiple times if multiple flags to add (e.g -f DONT_REQ_PREAUTH -f DONT_EXPIRE_PASSWORD)
+              (default: None)
+```
+
 ### add user
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add user -h
+usage: bloodyAD add user [-h] [--ou OU] sAMAccountName password
+
+positional arguments:
+  sAMAccountName  sAMAccountName for new user
+  password        password for new user
+
+options:
+  -h, --help      show this help message and exit
+  --ou OU         Organizational Unit for new user (default: DefaultOU)
+```
+
 ## remove Commands
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -c ":bloodyadmin.pem" -s remove -h
@@ -239,30 +403,125 @@ remove commands:
     shadowCredentials   Removes Key Credentials from target
     uac                 Removes property flags altering user/computer object behavior
 ```
+
 ### remove dcsync
-### remove dnsRecord
-### remove genericAll
-### remove groupMember
-### remove object
-### remove rbcd
-### remove shadowCredentials
-### remove uac
-
-# Cheatsheet
 ```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove dcsync -h
+usage: bloodyAD remove dcsync [-h] trustee
 
+positional arguments:
+  trustee     sAMAccountName, DN, GUID or SID of the trustee
 
-# Enable DONT_REQ_PREAUTH for ASREPRoast
-bloodyAD -u Administrator -d bloody -p Password512! --host 192.168.10.2 add uac john.doe DONT_REQ_PREAUTH
+options:
+  -h, --help  show this help message and exit
+```
 
-# Disable ACCOUNTDISABLE
-bloodyAD -u Administrator -d bloody -p Password512! --host 192.168.10.2 remove uac john.doe ACCOUNTDISABLE
+### remove dnsRecord
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove dnsRecord -h
+usage: bloodyAD remove dnsRecord [-h] [--dnstype {A,AAAA,CNAME,MX,PTR,SRV,TXT}] [--zone ZONE] [--ttl TTL] [--preference PREFERENCE] [--port PORT]
+                                 [--priority PRIORITY] [--weight WEIGHT] [--forest]
+                                 name data
 
+positional arguments:
+  name                  name of the dnsNode object (hostname) which contains the record
+  data                  DNS record data
 
-# Add a new DNS entry
-bloodyAD -u stan.dard -p Password123! -d bloody.local --host 192.168.10.2 add dnsRecord my_machine_name 192.168.10.48
+options:
+  -h, --help            show this help message and exit
+  --dnstype {A,AAAA,CNAME,MX,PTR,SRV,TXT}
+                        DNS record type (default: A)
+  --zone ZONE           DNS zone (default: CurrentDomain)
+  --ttl TTL             DNS record TTL (default: None)
+  --preference PREFERENCE
+                        DNS MX record preference (default: None)
+  --port PORT           listening port of the service in a DNS SRV record (default: None)
+  --priority PRIORITY   priority of a DNS SRV record against concurrent (default: None)
+  --weight WEIGHT       weight of a DNS SRV record against concurrent (default: None)
+  --forest              if set, will fetch the dns record in forest instead of domain (default: False)
+```
+The options must be used if:
+* The record is not an A type (you must provide other options depending of the type but TTL is always optional)
+* The record is not in the DOMAIN zone
+* The record is in the Forest DNS Partition and Not the Domain DNS Partition
+Simplest usage:
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove dnsRecord test.bloody.local 8.8.8.8
+```
 
-# Remove a DNS entry
-bloodyAD -u stan.dard -p Password123! -d bloody.local --host 192.168.10.2 remove dnsRecord my_machine_name 192.168.10.48
+### remove genericAll
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove genericAll -h
+usage: bloodyAD remove genericAll [-h] target trustee
 
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+  trustee     sAMAccountName, DN, GUID or SID of the trustee
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### remove groupMember
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove groupMember -h
+usage: bloodyAD remove groupMember [-h] group member
+
+positional arguments:
+  group       sAMAccountName, DN, GUID or SID of the group
+  member      sAMAccountName, DN, GUID or SID of the member
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### remove object
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove object -h
+usage: bloodyAD remove object [-h] target
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### remove rbcd
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove rbcd -h
+usage: bloodyAD remove rbcd [-h] target service
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+  service     sAMAccountName, DN, GUID or SID of the service account
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### remove shadowCredentials
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove shadowCredentials -h
+usage: bloodyAD remove shadowCredentials [-h] [--key KEY] target
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+
+options:
+  -h, --help  show this help message and exit
+  --key KEY   RSA key of Key Credentials to remove from the target, removes all if key not specified (default: None)
+```
+
+### remove uac
+```ps1
+$ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove uac -h
+usage: bloodyAD remove uac [-h] [-f F] target
+
+positional arguments:
+  target      sAMAccountName, DN, GUID or SID of the target
+
+options:
+  -h, --help  show this help message and exit
+  -f F        name of property flag to remove, can be called multiple times if multiple flags to remove (e.g -f LOCKOUT -f ACCOUNTDISABLE) (default: None)
 ```
