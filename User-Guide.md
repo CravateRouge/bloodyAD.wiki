@@ -112,7 +112,7 @@ options:
                 False)
   --raw         if set, will return attributes as sent by the server without any formatting, binary data will be outputted in base64 (default: False)
 ```
-
+Examples:
 ```ps1
 # Get group members
 bloodyAD -u john.doe -d bloody -p Password512! --host 192.168.10.2 get object "Domain Admins" --attr member # Get UserAccountControl flags
@@ -125,6 +125,7 @@ bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'gm
 
 # Read LAPS password
 bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'COMPUTER$' --attr ms-Mcs-AdmPwd
+```
 
 ### get search
 ```ps1
@@ -202,7 +203,7 @@ options:
   -h, --help  show this help message and exit
 ```
 > [!WARNING]
-> If you only have [WRITE_OWNER](https://github.com/CravateRouge/bloodyAD/wiki/Access-Control#rights) you can only set yourself as owner. You must have DS-Set-Owner on the domain or SE_TAKE_OWNERSHIP_PRIVILEGE to set any other users as owners (see [MS-ADTS] 6.1.3.5)
+> If you only have [WRITE_OWNER](https://github.com/CravateRouge/bloodyAD/wiki/Access-Control#rights) or SE_TAKE_OWNERSHIP_PRIVILEGE, you can only set yourself as owner. You must have DS-Set-Owner on the domain or SeRestorePrivilege to set any other users as owners (see [MS-ADTS] 6.1.3.5 and [this article](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/take-ownership-of-files-or-other-objects#policy-management))
  
 ### set password
 ```ps1
