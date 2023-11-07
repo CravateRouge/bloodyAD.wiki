@@ -38,12 +38,12 @@ Constant names outputed tend to be as close as possible from original names whil
 | WRITE_OWNER | RIGHT_WRITE_OWNER | Set self as owner (can't set others as owners) |
 | DELETE | RIGHT_DELETE | Delete object |
 | CONTROL_ACCESS | RIGHT_DS_CONTROL_ACCESS | Performing special right described in ACE object type |
-| GENERIC_EXECUTE | RIGHT_GENERIC_EXECUTE | READ_SD|LIST_CHILD |
-| GENERIC_READ | RIGHT_GENERIC_READ | READ_SD|READ_PROP|LIST_OBJECT|LIST_CHILD |
-| GENERIC_WRITE | RIGHT_GENERIC_WRITE | READ_SD|WRITE_PROP|WRITE_VALIDATED |
+| GENERIC_EXECUTE | RIGHT_GENERIC_EXECUTE | READ_SD and LIST_CHILD |
+| GENERIC_READ | RIGHT_GENERIC_READ | READ_SD and READ_PROP and LIST_OBJECT and LIST_CHILD |
+| GENERIC_WRITE | RIGHT_GENERIC_WRITE | READ_SD and WRITE_PROP and WRITE_VALIDATED |
 | GENERIC_ALL | RIGHT_GENERIC_ALL | All permissions except ACCESS_SYSTEM_SECURITY and SYNCHRONIZE |
-| ACCESS_SYSTEM_SECURITY | | |
-| SYNCHRONIZE | | |
+| ACCESS_SYSTEM_SECURITY | |  Controls the ability to get or set the SACL |
+| SYNCHRONIZE | | Used for concurrent file access |
 
 More info: [MS-ADTS] - 5.1.3.2
  
