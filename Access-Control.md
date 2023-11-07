@@ -90,7 +90,7 @@ More info: [MS-DTYP] - 2.4.4.1
 
 ### ACE Types
 bloodyAD names are official names with `ACCESS_` prefix and `_ACE_TYPE` suffix removed for clarity.
-COnstant names are self-explanatory.
+Constant names are self-explanatory.
 
 More info: [MS-DTYP] - 2.4.4.1
 
