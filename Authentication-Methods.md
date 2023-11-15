@@ -62,8 +62,7 @@ BLOODY = {
 $ sudo echo "192.168.10.2 win-ij5b521uo5l.bloody.local bloody.local" >> /etc/hosts
 ```
 > [!WARNING]
-> second level domain name with ".local" added to /etc/hosts doesn't resolve on some Linux distributions
-> see https://forum.manjaro.org/t/mapping-for-etc-hosts-entries-with-local-as-tld-isnt-working/116021
+> second level domain name with ".local" added to /etc/hosts doesn't resolve on some [Linux distributions](https://forum.manjaro.org/t/mapping-for-etc-hosts-entries-with-local-as-tld-isnt-working/116021)
 
 ## Windows
 ### Winkerberos Install (> 0.9.0)
@@ -145,7 +144,8 @@ Use the ticket (add an entry in C:\Windows\System32\drivers\etc\hosts for WIN-IJ
 Enabled by using `-c Administrator.key:Administrator.crt` if the key and certificate are in separated files or `-c :Administrator.pem` if the key and certificate are concatenated in the same file.
 This authentication method works with LDAP/LDAPS.
 > [!WARNING]
-> If your OS only supports TLS 1.3, certificate authentication doesn't work with LDAP, use LDAPS or PKINIT
+> A bug on LDAP was introduced in May 2023 update [preventing successful authentication](https://learn.microsoft.com/en-us/answers/questions/1373156/why-does-kb5026409-cause-sasl-external-to-fail) even with a valid certificate.
+> Fixed in [October 2023 update](https://support.microsoft.com/en-us/topic/october-10-2023-kb5031407-security-only-update-fbabe467-2b2e-4871-891a-3716394b2a45)
 
 ## Generate a Certificate
 ```ps1
