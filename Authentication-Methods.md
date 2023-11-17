@@ -53,13 +53,13 @@ msDS-Behavior-Version: DS_BEHAVIOR_WIN2016
 ```Major (851968): Unspecified GSS failure.  Minor code may provide more information, Minor (2529639066): Cannot find KDC for realm "BLOODY.LOCAL"```
 Add an entry as follow under `[realms]` in `/etc/krb5.conf`:
 ```ps1
-BLOODY = {
+BLOODY.LOCAL = {
     kdc = dc01.bloody.local
 }
 ```
 * If you have DNS resolution issues, add an entry in `/etc/hosts`:
 ```ps1
-$ sudo echo "192.168.10.2 win-ij5b521uo5l.bloody.local bloody.local" >> /etc/hosts
+$ sudo echo "192.168.10.2 dc.bloody.local bloody.local" >> /etc/hosts
 ```
 > [!WARNING]
 > second level domain name with ".local" added to /etc/hosts doesn't resolve on some [Linux distributions](https://forum.manjaro.org/t/mapping-for-etc-hosts-entries-with-local-as-tld-isnt-working/116021)
