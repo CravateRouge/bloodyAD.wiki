@@ -257,6 +257,8 @@ options:
   -h, --help  show this help message and exit
   --ou OU     Organizational Unit for computer (default: DefaultOU)
 ```
+> [!TIP]
+> Make sure to provide the domain FQDN as domain global argument `-d bloody.lab` or you will run into an issue as `problem 1005 (CONSTRAINT_ATT_TYPE), data 0, Att 9026b (dNSHostName)`
 
 ### add dcsync
 ```ps1
