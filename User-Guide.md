@@ -144,6 +144,9 @@ options:
                    (default: False)
   --raw            if set, will return attributes as sent by the server without any formatting, binary data will be outputed in base64 (default: False)
 ```
+> [!NOTE]
+> You can filter by binary attributes by giving escaped bytes of data, e.g.:
+> `get search --filter '(attributeSecurityGuid=b\BC\05X\C9\BD\28D\A5\E2\85j\0FL\18\5E)' --attr=ldapDisplayName CN=Schema,CN=Configuration,DC=BLOODY,DC=LAB`
 
 ### get writable
 ```ps1
@@ -189,6 +192,8 @@ options:
   -h, --help  show this help message and exit
   -v V        add value if attribute doesn't exist, replace value if attribute exists, delete if no value given, can be called multiple times if multiple values to set (e.g -v HOST/janettePC -v HOST/janettePC.bloody.local) (default: None)
 ```
+> [!NOTE]
+> You can modify binary attributes by giving escaped bytes of data like this ` -v '\60s\40\C7\BF\20\D0\11\A7h\00\AA\00n\05\29'`
 
 ### set owner
 ```ps1
@@ -357,6 +362,11 @@ options:
   -h, --help   show this help message and exit
   --path PATH  filepath for the generated Key Credentials certificate (default: CurrentPath)
 ```
+> [!WARNING]
+> DC must run at least Windows Server 2016 (msDS-KeyCredentialLink only available since 2016 AD Schema)
+> To check, query the RootDSE of the DC `get object ''` and verify domainControllerFunctionality is 7 or above
+> or the nTDSDSA of the DC, e.g. `get object CN=NTDS Settings,CN=ALLMIGHTY,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=bloody,DC=lab --attr msDS-Behavior-Version`
+> Be in a domain where the DC has AD CS enabled or a certificate authority set up in order for the PKINIT to work
 
 ### add uac
 ```ps1
