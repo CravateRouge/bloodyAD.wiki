@@ -363,10 +363,10 @@ options:
   --path PATH  filepath for the generated Key Credentials certificate (default: CurrentPath)
 ```
 > [!WARNING]
-> DC must run at least Windows Server 2016 (msDS-KeyCredentialLink only available since 2016 AD Schema)
-> To check, query the RootDSE of the DC `get object ''` and verify domainControllerFunctionality is 7 or above
-> or the nTDSDSA of the DC, e.g. `get object CN=NTDS Settings,CN=ALLMIGHTY,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=bloody,DC=lab --attr msDS-Behavior-Version`
-> Be in a domain where the DC has AD CS enabled or a certificate authority set up in order for the PKINIT to work
+> - DC must run at least Windows Server 2016 (msDS-KeyCredentialLink only available since 2016 AD Schema), to verify:
+>   - query the RootDSE of the DC `get object ''` and verify domainControllerFunctionality is 7 or above
+>   - or the nTDSDSA of the DC e.g.: `get object CN=NTDS Settings,CN=ALLMIGHTY,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=bloody,DC=lab --attr msDS-Behavior-Version`
+> - Be in a domain where the DC has AD CS enabled or a certificate authority set up in order for the PKINIT to work
 
 ### add uac
 ```ps1
