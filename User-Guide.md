@@ -107,7 +107,7 @@ positional arguments:
 
 options:
   -h, --help    show this help message and exit
-  --attr ATTR   name of the attribute to retrieve, retrieves all the attributes by default (default: *)
+  --attr ATTR   attributes to retrieve separated by a comma, retrieves all the attributes by default (default: *)
   --resolve-sd  if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default:
                 False)
   --raw         if set, will return attributes as sent by the server without any formatting, binary data will be outputted in base64 (default: False)
@@ -131,22 +131,19 @@ bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'CO
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get search -h
 
-usage: bloodyAD get search [-h] [--filter FILTER] [--attr ATTR] [--resolve-sd] [--raw] searchbase
-
-positional arguments:
-  searchbase       DN of the parent object
+usage: bloodyAD.py get search [-h] [--base BASE] [--filter FILTER] [--attr ATTR] [--resolve-sd] [--raw]
 
 options:
   -h, --help       show this help message and exit
+  --base BASE      DN of the parent object (default: DOMAIN)
   --filter FILTER  filter to apply to the LDAP search (see Microsoft LDAP filter syntax) (default: (objectClass=*))
   --attr ATTR      attributes to retrieve separated by a comma (default: *)
-  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information)
-                   (default: False)
+  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default: False)
   --raw            if set, will return attributes as sent by the server without any formatting, binary data will be outputed in base64 (default: False)
 ```
 > [!NOTE]
 > You can filter by binary attributes by giving escaped bytes of data, e.g.:
-> `get search --filter '(attributeSecurityGuid=b\BC\05X\C9\BD\28D\A5\E2\85j\0FL\18\5E)' --attr=ldapDisplayName CN=Schema,CN=Configuration,DC=BLOODY,DC=LAB`
+> `get search --filter '(attributeSecurityGuid=b\BC\05X\C9\BD\28D\A5\E2\85j\0FL\18\5E)' --attr=ldapDisplayName --base CN=Schema,CN=Configuration,DC=BLOODY,DC=LAB`
 
 ### get writable
 ```ps1
