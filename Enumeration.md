@@ -56,6 +56,18 @@ distinguishedName: CN=ForeignSecurityPrincipals,DC=crash,DC=lab
 [...]
 ```
 
+## Get all trusts
+```
+> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get children --otype trustedDomain
+
+distinguishedName: CN=child.bloody.lab,CN=System,DC=bloody,DC=lab
+
+distinguishedName: CN=cousin.corp,CN=System,DC=bloody,DC=lab
+
+distinguishedName: CN=stranger.lab,CN=System,DC=bloody,DC=lab
+[...]
+```
+
 
 ## Get Kerberoastable accounts
 ```

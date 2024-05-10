@@ -1,26 +1,9 @@
 # Dependencies
 - Python 3
-- DSinternals
-- Impacket
-- Ldap3
-- Gssapi (linux) or Winkerberos (Windows)
+- [MSLDAP](https://github.com/skelsec/msldap)
+- dnspython
 
 # Installation Steps
-First if you run it on Linux, you must have `libkrb5-dev` installed on your OS in order for kerberos to work:
-```ps1
-# Debian/Ubuntu/Kali
-apt-get install libkrb5-dev
-
-# Centos/RHEL
-yum install krb5-devel
-
-# Fedora
-dnf install krb5-devel
-
-# Arch Linux
-pacman -S krb5
-```
-
 A python package is available:
 
 ```ps1

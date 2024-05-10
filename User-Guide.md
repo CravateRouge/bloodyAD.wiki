@@ -2,7 +2,7 @@
 ```ps1
 $ bloodyAD -h
 
-usage: bloodyAD.py [-h] [-d DOMAIN] [-u USERNAME] [-p PASSWORD] [-k] [-c CERTIFICATE] [-s] [--host HOST] [-v {QUIET,INFO,DEBUG}] {add,get,remove,set} ...
+usage: bloodyAD.py [-h] [-d DOMAIN] [-u USERNAME] [-p PASSWORD] [-k] [-c CERTIFICATE] [-s] [--host HOST] [--dc-ip DC_IP] [--gc] [-v {QUIET,INFO,DEBUG}] {add,get,remove,set} ...
 
 AD Privesc Swiss Army Knife
 
@@ -13,12 +13,14 @@ options:
   -u USERNAME, --username USERNAME
                         Username used for NTLM authentication
   -p PASSWORD, --password PASSWORD
-                        Cleartext password or LMHASH:NTHASH for NTLM authentication
+                        Cleartext password or LMHASH:NTHASH for NTLM authentication (Do not specify to trigger integrated windows authentication)
   -k, --kerberos
   -c CERTIFICATE, --certificate CERTIFICATE
                         Certificate authentication, e.g: "path/to/key:path/to/cert"
   -s, --secure          Try to use LDAP over TLS aka LDAPS (default is LDAP)
   --host HOST           Hostname or IP of the DC (ex: my.dc.local or 172.16.1.3)
+  --dc-ip DC_IP         IP of the DC (used for kerberos auth if hostname doesn't resolve)
+  --gc                  Connect to Global Catalog (GC)
   -v {QUIET,INFO,DEBUG}, --verbose {QUIET,INFO,DEBUG}
                         Adjust output verbosity
 
@@ -35,19 +37,20 @@ Commands:
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -c ":bloodyadmin.pem" -s get -h
 
-usage: bloodyAD get [-h] {children,dnsDump,membership,object,search,writable} ...
+usage: bloodyAD.py get [-h] {children,dnsDump,membership,object,search,trusts,writable} ...
 
 options:
   -h, --help            show this help message and exit
 
 get commands:
-  {children,dnsDump,membership,object,search,writable}
-    children            Lists children for a given target object
-    dnsDump             Retrieves DNS records of the Active Directory readable/listable by the user
-    membership          Retrieves SID and SAM Account Names of all groups a target belongs to
-    object              Retrieves LDAP attributes for the target object provided, binary data will be outputed in base64
-    search              Searches in LDAP database, binary data will be outputed in base64
-    writable            Retrieves objects writable by client
+  {children,dnsDump,membership,object,search,trusts,writable}
+    children            List children for a given target object
+    dnsDump             Retrieve DNS records of the Active Directory readable/listable by the user
+    membership          Retrieve SID and SAM Account Names of all groups a target belongs to
+    object              Retrieve LDAP attributes for the target object provided, binary data will be outputted in base64
+    search              Search in LDAP database, binary data will be outputed in base64
+    trusts              Display trusts in an ascii tree starting from the DC domain as tree root. A->B means A can auth on B and A-<B means B can auth on A, A-<>B means bidirectionnal
+    writable            Retrieve objects writable by client
 ```
 
 ### get children
@@ -60,7 +63,7 @@ usage: bloodyAD.py get children [-h] [--target TARGET] [--otype OTYPE] [--direct
 options:
   -h, --help       show this help message and exit
   --target TARGET  sAMAccountName, DN, GUID or SID of the target (default: DOMAIN)
-  --otype OTYPE    special keyword "useronly" or objectClass of objects to fetch e.g. user, computer, group, organizationalUnit, container, groupPolicyContainer, msDS-
+  --otype OTYPE    special keyword "useronly" or objectClass of objects to fetch e.g. user, computer, group, trustedDomain, organizationalUnit, container, groupPolicyContainer, msDS-
                    GroupManagedServiceAccount, etc (default: *)
   --direct         Fetch only direct children of target (default: False)
 ```
@@ -145,6 +148,18 @@ options:
 > You can filter by binary attributes by giving escaped bytes of data, e.g.:
 > `get search --filter '(attributeSecurityGuid=b\BC\05X\C9\BD\28D\A5\E2\85j\0FL\18\5E)' --attr=ldapDisplayName --base CN=Schema,CN=Configuration,DC=BLOODY,DC=LAB`
 
+### get trusts
+```ps1
+$ bloodyAD -u 'jane.doe' -p 'Password123!' --host 192.168.100.1 -d bloody.lab -v DEBUG get trusts -h
+
+usage: bloodyAD.py get trusts [-h] [--transitive-trust] [--dns DNS]
+
+options:
+  -h, --help          show this help message and exit
+  --transitive-trust  Try to fetch transitive trusts (you should start from a dc of your user domain to have more complete results) (default: False)
+  --dns DNS           custom DNS IP (useful if current DC is not a GC and system DNS and DC DNS can't resolve trusts domains) (default: None)
+```
+
 ### get writable
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get writable -h
@@ -179,15 +194,15 @@ set commands:
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set object -h
 
-usage: bloodyAD set object [-h] [-v V] target attribute
-
 positional arguments:
   target      sAMAccountName, DN, GUID or SID of the target
   attribute   name of the attribute
 
 options:
   -h, --help  show this help message and exit
-  -v V        add value if attribute doesn't exist, replace value if attribute exists, delete if no value given, can be called multiple times if multiple values to set (e.g -v HOST/janettePC -v HOST/janettePC.bloody.local) (default: None)
+  -v V        add value if attribute doesn't exist, replace value if attribute exists, delete if no value given, can be called multiple times if multiple values to set (e.g -v
+              HOST/janettePC -v HOST/janettePC.bloody.local) (default: [])
+  --raw       if set, will try to send the values provided as is, without any encoding (default: False)
 ```
 > [!NOTE]
 > You can modify binary attributes by giving escaped bytes of data like this ` -v '\60s\40\C7\BF\20\D0\11\A7h\00\AA\00n\05\29'`
