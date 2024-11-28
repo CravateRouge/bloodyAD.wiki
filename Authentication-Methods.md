@@ -7,7 +7,8 @@ It supports the following:
 - Integrated Windows authentication if tickets are stored in SSPI session (no need to provide any other additional argument in this case)
 - Password using the additional argument `-p 'Password123!'`
 - TGT or ST in ccache format set in the KRB5CCNAME environment variable
-> :warning: **You must** set the hostname and not the IP of the DC in `--host` (you can then provide the IP in --dc-ip if there is no DNS resolution for the hostname)
+> [!WARNING]
+> **You must** set the hostname and not the IP of the DC in `--host` (you can then provide the IP in --dc-ip if there is no DNS resolution for the hostname)
 
 # Certificate
 - Supports P12 or PFX certificates
