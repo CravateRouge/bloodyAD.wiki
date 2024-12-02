@@ -1,1 +1,1 @@
-You can find more examples on https://cravaterouge.github.io/
+You can find more examples on https://cravaterouge.com/articles/

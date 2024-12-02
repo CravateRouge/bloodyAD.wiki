@@ -6,6 +6,7 @@ Enabled when `-k` argument is specified. Works with LDAP/LDAPS.
 It supports the following:
 - Integrated Windows authentication if tickets are stored in SSPI session (no need to provide any other additional argument in this case)
 - Password using the additional argument `-p 'Password123!'`
+<<<<<<< HEAD
 - AES or RC4 key using the additional argument `-p <key>` followed by `-f aes` or `-f rc4`
 - TGT or ST in ccache/kirbi/keytab format set in `-k` additional arguments: `-k ccache=ticket.ccache`, `-k kirbi=ticket.kirbi`, `-k keytab=ticket.keytab`
 - PEM or PFX format set in `-k` additional arguments: `-k pem=cert.pem`, `-k pfx=cert.pfx`
@@ -13,6 +14,11 @@ It supports the following:
 - If performing inter-domain authentication (Credentials are from Dom A and you want to use them on Dom B and Dom B trusts Dom A), provide Dom A KDC in `kdc=192.168.100.1` and Dom B KDC in `kdcc=192.168.120.1` with Dom B name in `realmc=DomB`, such as: `-k kirbi=ticket.kirbi kdc=192.168.100.1 kdcc=192.168.120.1 realmc=DomB`
 > :warning: **You must** set the hostname and not the IP of the DC in `--host` (you can then provide the IP in --dc-ip if there is no DNS resolution for the hostname)
 > :note: You can provide a b64/hex ticket/cert instead of a file if `-f b64` or `-f hex` is set
+=======
+- TGT or ST in ccache format set in the KRB5CCNAME environment variable
+> [!WARNING]
+> **You must** set the hostname and not the IP of the DC in `--host` (you can then provide the IP in --dc-ip if there is no DNS resolution for the hostname)
+>>>>>>> d8415cfcd6c3241c66b63ca21626fef4cbb3d9d5
 
 # Certificate
 - Supports P12 or PFX certificates
