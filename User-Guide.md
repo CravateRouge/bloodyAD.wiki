@@ -2,7 +2,9 @@
 ```ps1
 $ bloodyAD -h
 
-usage: bloodyAD.py [-h] [-d DOMAIN] [-u USERNAME] [-p PASSWORD] [-k] [-c CERTIFICATE] [-s] [--host HOST] [--dc-ip DC_IP] [--gc] [-v {QUIET,INFO,DEBUG}] {add,get,remove,set} ...
+usage: bloodyAD.py [-h] [-d DOMAIN] [-u USERNAME] [-p PASSWORD] [-k [KERBEROS ...]] [-f {b64,hex,aes,rc4,default}] [-c [CERTIFICATE]] [-s] [--host HOST]
+                   [--dc-ip DC_IP] [--gc] [-v {QUIET,INFO,DEBUG}]
+                   {add,get,remove,set} ...
 
 AD Privesc Swiss Army Knife
 
@@ -13,13 +15,20 @@ options:
   -u USERNAME, --username USERNAME
                         Username used for NTLM authentication
   -p PASSWORD, --password PASSWORD
-                        Cleartext password or LMHASH:NTHASH for NTLM authentication (Do not specify to trigger integrated windows authentication)
-  -k, --kerberos
-  -c CERTIFICATE, --certificate CERTIFICATE
-                        Certificate authentication, e.g: "path/to/key:path/to/cert"
+                        password or LMHASH:NTHASH for NTLM authentication, password or AES/RC4 key for kerberos, password for certificate(Do not specify to trigger
+                        integrated windows authentication)
+  -k [KERBEROS ...], --kerberos [KERBEROS ...]
+                        Enable Kerberos authentication. If '-p' is provided it will try to query a TGT with it. You can also provide a list of one or more optional
+                        keywords as '-k kdc=192.168.100.1 kdcc=192.168.150.1 realmc=foreign.realm.corp <keyfile_type>=/home/silver/Admin.ccache', <keyfile_type>
+                        being ccache, kirbi, keytab, pem or pfx, 'kdc' being the kerberos server for the keyfile provided and 'realmc' and 'kdcc' for cross realm
+                        (the realm of the '--host' provided)
+  -f {b64,hex,aes,rc4,default}, --format {b64,hex,aes,rc4,default}
+                        Specify format for '--password' or '-k <keyfile>'
+  -c [CERTIFICATE], --certificate [CERTIFICATE]
+                        Certificate authentication, e.g: "path/to/key:path/to/cert" (Use Windows Certstore with krb if left empty)
   -s, --secure          Try to use LDAP over TLS aka LDAPS (default is LDAP)
   --host HOST           Hostname or IP of the DC (ex: my.dc.local or 172.16.1.3)
-  --dc-ip DC_IP         IP of the DC (used for kerberos auth if hostname doesn't resolve)
+  --dc-ip DC_IP         IP of the DC (useful if you provided a --host which can't resolve)
   --gc                  Connect to Global Catalog (GC)
   -v {QUIET,INFO,DEBUG}, --verbose {QUIET,INFO,DEBUG}
                         Adjust output verbosity

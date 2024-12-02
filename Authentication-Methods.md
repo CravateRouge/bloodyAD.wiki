@@ -1,17 +1,23 @@
 # NTLM
-Default when `-p` argument is specified. Works with LDAP/LDAPS, e.g. `-p 'Password123!'` or `-p :2B576ACBE6BCFDA7294D6BD18041B8FE`. If `-p` is not specified, triggers Integrated Windows authentication if credentials are stored in SSPI session.
+Default when `-p` argument is specified. Works with LDAP/LDAPS, e.g. `-p 'Password123!'` or `-p :2B576ACBE6BCFDA7294D6BD18041B8FE`. You can also provide b64 or hex passwords by providing `-f b64` or `-f hex`. If `-p` is not specified, triggers Integrated Windows authentication if credentials are stored in SSPI session.
 
 # Kerberos
 Enabled when `-k` argument is specified. Works with LDAP/LDAPS.
 It supports the following:
 - Integrated Windows authentication if tickets are stored in SSPI session (no need to provide any other additional argument in this case)
 - Password using the additional argument `-p 'Password123!'`
-- TGT or ST in ccache format set in the KRB5CCNAME environment variable
+- AES or RC4 key using the additional argument `-p <key>` followed by `-f aes` or `-f rc4`
+- TGT or ST in ccache/kirbi/keytab format set in `-k` additional arguments: `-k ccache=ticket.ccache`, `-k kirbi=ticket.kirbi`, `-k keytab=ticket.keytab`
+- PEM or PFX format set in `-k` additional arguments: `-k pem=cert.pem`, `-k pfx=cert.pfx`
+- Windows Certstore using `-c` empty instead of `-k`
+- If performing inter-domain authentication (Credentials are from Dom A and you want to use them on Dom B and Dom B trusts Dom A), provide Dom A KDC in `kdc=192.168.100.1` and Dom B KDC in `kdcc=192.168.120.1` with Dom B name in `realmc=DomB`, such as: `-k kirbi=ticket.kirbi kdc=192.168.100.1 kdcc=192.168.120.1 realmc=DomB`
 > :warning: **You must** set the hostname and not the IP of the DC in `--host` (you can then provide the IP in --dc-ip if there is no DNS resolution for the hostname)
+> :note: You can provide a b64/hex ticket/cert instead of a file if `-f b64` or `-f hex` is set
 
 # Certificate
 - Supports P12 or PFX certificates
 - Enabled by using `-c Administrator.key:Administrator.crt` if the key and certificate are in separated files or `-c :Administrator.pem` if the key and certificate are concatenated in the same file.
+- If the certificate is password protected you can provide a password in `-p`
 - This authentication method works with LDAP/LDAPS.
 > [!WARNING]
 > A bug on LDAP was introduced in May 2023 update [preventing successful authentication](https://learn.microsoft.com/en-us/answers/questions/1373156/why-does-kb5026409-cause-sasl-external-to-fail) even with a valid certificate.
