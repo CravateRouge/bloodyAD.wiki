@@ -29,6 +29,7 @@ options:
   -s, --secure          Try to use LDAP over TLS aka LDAPS (default is LDAP)
   --host HOST           Hostname or IP of the DC (ex: my.dc.local or 172.16.1.3)
   --dc-ip DC_IP         IP of the DC (useful if you provided a --host which can't resolve)
+  --dns DNS             IP of the DNS to resolve AD names (useful for inter-domain functions)
   --gc                  Connect to Global Catalog (GC)
   -v {QUIET,INFO,DEBUG}, --verbose {QUIET,INFO,DEBUG}
                         Adjust output verbosity
@@ -82,12 +83,13 @@ Retrieve DNS records of the Active Directory readable/listable by the user:
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get dnsDump -h
 
-usage: bloodyAD get dnsDump [-h] [--zone ZONE] [--no-detail]
+usage: bloodyAD get dnsDump [-h] [--zone ZONE] [--no-detail] [--transitive]
 
 options:
-  -h, --help   show this help message and exit
-  --zone ZONE  if set, prints only records in this zone (default: None)
-  --no-detail  if set doesn't include system records such as _ldap, _kerberos, @, etc (default: False)
+  -h, --help    show this help message and exit
+  --zone ZONE   if set, prints only records in this zone (default: None)
+  --no-detail   if set doesn't include system records such as _ldap, _kerberos, @, etc (default: False)
+  --transitive  if set, try to fetch dns records in AD trusts (you should start from a DC of your user domain to have exhaustive results) (default: False)
 ```
 `--zone` can be used e.g. to display only our domain zone `--zone bloody.local`
 
@@ -161,12 +163,11 @@ options:
 ```ps1
 $ bloodyAD -u 'jane.doe' -p 'Password123!' --host 192.168.100.1 -d bloody.lab -v DEBUG get trusts -h
 
-usage: bloodyAD.py get trusts [-h] [--transitive-trust] [--dns DNS]
+usage: bloodyAD.py get trusts [-h] [--transitive]
 
 options:
-  -h, --help          show this help message and exit
-  --transitive-trust  Try to fetch transitive trusts (you should start from a dc of your user domain to have more complete results) (default: False)
-  --dns DNS           custom DNS IP (useful if current DC is not a GC and system DNS and DC DNS can't resolve trusts domains) (default: None)
+  -h, --help    show this help message and exit
+  --transitive  Try to fetch transitive trusts (you should start from a dc of your user domain to have more complete results) (default: False)
 ```
 
 ### get writable
