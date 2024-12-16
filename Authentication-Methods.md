@@ -6,7 +6,6 @@ Enabled when `-k` argument is specified. Works with LDAP/LDAPS.
 It supports the following:
 - Integrated Windows authentication if tickets are stored in SSPI session (no need to provide any other additional argument in this case)
 - Password using the additional argument `-p 'Password123!'`
-<<<<<<< HEAD
 - AES or RC4 key using the additional argument `-p <key>` followed by `-f aes` or `-f rc4`
 - TGT or ST in ccache/kirbi/keytab format set in `-k` additional arguments: `-k ccache=ticket.ccache`, `-k kirbi=ticket.kirbi`, `-k keytab=ticket.keytab`
 - PEM or PFX format set in `-k` additional arguments: `-k pem=cert.pem`, `-k pfx=cert.pfx`
