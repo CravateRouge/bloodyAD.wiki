@@ -3,7 +3,7 @@
 $ bloodyAD -h
 
 usage: bloodyAD.py [-h] [-d DOMAIN] [-u USERNAME] [-p PASSWORD] [-k [KERBEROS ...]] [-f {b64,hex,aes,rc4,default}] [-c [CERTIFICATE]] [-s] [--host HOST]
-                   [--dc-ip DC_IP] [--gc] [-v {QUIET,INFO,DEBUG}]
+                   [--dc-ip DC_IP] [--dns DNS] [-t TIMEOUT] [--gc] [-v {QUIET,INFO,DEBUG}]
                    {add,get,remove,set} ...
 
 AD Privesc Swiss Army Knife
@@ -30,6 +30,8 @@ options:
   --host HOST           Hostname or IP of the DC (ex: my.dc.local or 172.16.1.3)
   --dc-ip DC_IP         IP of the DC (useful if you provided a --host which can't resolve)
   --dns DNS             IP of the DNS to resolve AD names (useful for inter-domain functions)
+  -t TIMEOUT, --timeout TIMEOUT
+                        Connection timeout in seconds
   --gc                  Connect to Global Catalog (GC)
   -v {QUIET,INFO,DEBUG}, --verbose {QUIET,INFO,DEBUG}
                         Adjust output verbosity
@@ -39,7 +41,7 @@ Commands:
     add                 [ADD] function category
     get                 [GET] function category
     remove              [REMOVE] function category
-    set                 [SET] function category
+    set                 [SET] function category 
 ```
 
 # Commands Arguments
@@ -114,17 +116,17 @@ Retrieve LDAP attributes for the target object provided, binary data will be out
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get object -h
 
-usage: bloodyAD get object [-h] [--attr ATTR] [--resolve-sd] [--raw] target
+usage: bloodyAD.py get object [-h] [--attr ATTR] [--resolve-sd] [--raw] [--transitive] target
 
 positional arguments:
-  target        sAMAccountName, DN, GUID or SID of the target
+  target        sAMAccountName, DN, GUID or SID of the target (if you give an empty string "" prints rootDSE)
 
 options:
   -h, --help    show this help message and exit
   --attr ATTR   attributes to retrieve separated by a comma, retrieves all the attributes by default (default: *)
-  --resolve-sd  if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default:
-                False)
+  --resolve-sd  if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default: False)
   --raw         if set, will return attributes as sent by the server without any formatting, binary data will be outputted in base64 (default: False)
+  --transitive  if set with "--resolve-sd", will try to resolve foreign SID by reaching trusts (default: False)
 ```
 Examples:
 ```ps1
@@ -145,15 +147,17 @@ bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'CO
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get search -h
 
-usage: bloodyAD.py get search [-h] [--base BASE] [--filter FILTER] [--attr ATTR] [--resolve-sd] [--raw]
+usage: bloodyAD.py get search [-h] [--base BASE] [--filter FILTER] [--attr ATTR] [--resolve-sd] [--raw] [--transitive]
 
 options:
   -h, --help       show this help message and exit
   --base BASE      DN of the parent object (default: DOMAIN)
   --filter FILTER  filter to apply to the LDAP search (see Microsoft LDAP filter syntax) (default: (objectClass=*))
   --attr ATTR      attributes to retrieve separated by a comma (default: *)
-  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default: False)
+  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default:
+                   False)
   --raw            if set, will return attributes as sent by the server without any formatting, binary data will be outputed in base64 (default: False)
+  --transitive     if set with "--resolve-sd", will try to resolve foreign SID by reaching trusts (default: False)
 ```
 > [!NOTE]
 > You can filter by binary attributes by giving escaped bytes of data, e.g.:
@@ -407,15 +411,16 @@ options:
 ### add user
 ```ps1
 $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add user -h
-usage: bloodyAD add user [-h] [--ou OU] sAMAccountName password
+usage: bloodyAD.py add user [-h] [--ou OU] [--lifetime LIFETIME] sAMAccountName newpass
 
 positional arguments:
-  sAMAccountName  sAMAccountName for new user
-  password        password for new user
+  sAMAccountName       sAMAccountName for new user
+  newpass              password for new user
 
 options:
-  -h, --help      show this help message and exit
-  --ou OU         Organizational Unit for new user (default: DefaultOU)
+  -h, --help           show this help message and exit
+  --ou OU              Organizational Unit for new user (default: DefaultOU)
+  --lifetime LIFETIME  lifetime of new user in seconds, if non-zero creates it as a dynamic object (default: 0)
 ```
 
 ## remove Commands
