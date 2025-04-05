@@ -219,7 +219,9 @@ options:
   --raw       if set, will try to send the values provided as is, without any encoding (default: False)
 ```
 > [!NOTE]
-> You can modify binary attributes by giving escaped bytes of data like this ` -v '\60s\40\C7\BF\20\D0\11\A7h\00\AA\00n\05\29'`
+> To send binary in LDAP you should provide escaped bytes like this: `--raw -v '\60s\40\C7\BF\20\D0\11\A7h\00\AA\00n\05\29'`
+> Base64 encoded raw value can be retrieved using `get object <object_name> --attr <attr_name> --raw`
+> And can then be converted in escaped bytes: `python3 -c "import base64; decoded = base64.b64decode('<base64_payload>'); print(''.join(f'\\{byte:02X}' for byte in decoded))"`
 
 ### set owner
 ```ps1
