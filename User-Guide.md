@@ -74,7 +74,7 @@ usage: bloodyAD.py get children [-h] [--target TARGET] [--otype OTYPE] [--direct
 
 options:
   -h, --help       show this help message and exit
-  --target TARGET  sAMAccountName, DN, GUID or SID of the target (default: DOMAIN)
+  --target TARGET  sAMAccountName, DN or SID of the target (default: DOMAIN)
   --otype OTYPE    special keyword "useronly" or objectClass of objects to fetch e.g. user, computer, group, trustedDomain, organizationalUnit, container, groupPolicyContainer, msDS-
                    GroupManagedServiceAccount, etc (default: *)
   --direct         Fetch only direct children of target (default: False)
@@ -103,7 +103,7 @@ $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get member
 usage: bloodyAD get membership [-h] [--no-recurse] target
 
 positional arguments:
-  target        sAMAccountName, DN, GUID or SID of the target
+  target        sAMAccountName, DN or SID of the target
 
 options:
   -h, --help    show this help message and exit
@@ -119,7 +119,7 @@ $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get object
 usage: bloodyAD.py get object [-h] [--attr ATTR] [--resolve-sd] [--raw] [--transitive] target
 
 positional arguments:
-  target        sAMAccountName, DN, GUID or SID of the target (if you give an empty string "" prints rootDSE)
+  target        sAMAccountName, DN or SID of the target (if you give an empty string "" prints rootDSE)
 
 options:
   -h, --help    show this help message and exit
@@ -147,17 +147,18 @@ bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'CO
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get search -h
 
-usage: bloodyAD.py get search [-h] [--base BASE] [--filter FILTER] [--attr ATTR] [--resolve-sd] [--raw] [--transitive]
+usage: bloodyAD.py get search [-h] [--base BASE] [--filter FILTER] [--attr ATTR] [--resolve-sd] [--raw] [--transitive] [-c C]
 
 options:
   -h, --help       show this help message and exit
   --base BASE      DN of the parent object (default: DOMAIN)
   --filter FILTER  filter to apply to the LDAP search (see Microsoft LDAP filter syntax) (default: (objectClass=*))
   --attr ATTR      attributes to retrieve separated by a comma (default: *)
-  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default:
-                   False)
+  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default: False)
   --raw            if set, will return attributes as sent by the server without any formatting, binary data will be outputed in base64 (default: False)
   --transitive     if set with "--resolve-sd", will try to resolve foreign SID by reaching trusts (default: False)
+  -c C             if set, will use the controls for extended search operations, e.g. "-c 1.2.840.113556.1.4.2064 -c 1.2.840.113556.1.4.2065" to display tombstoned, deleted and recycled
+                   objects and their linked attributes (default: [])
 ```
 > [!NOTE]
 > You can filter by binary attributes by giving escaped bytes of data, e.g.:
@@ -177,7 +178,7 @@ options:
 ### get writable
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get writable -h
-usage: bloodyAD get writable [-h] [--otype {ALL,OU,USER,COMPUTER,GROUP,DOMAIN,GPO}] [--right {ALL,WRITE,CHILD}] [--detail]
+usage: bloodyAD.py get writable [-h] [--otype {ALL,OU,USER,COMPUTER,GROUP,DOMAIN,GPO}] [--right {ALL,WRITE,CHILD}] [--detail] [--include-del]
 
 options:
   -h, --help            show this help message and exit
@@ -186,6 +187,7 @@ options:
   --right {ALL,WRITE,CHILD}
                         type of right to search (default: ALL)
   --detail              if set, displays attributes/object types you can write/create for the object (default: False)
+  --include-del         if set, include deleted objects (default: False)
 ```
 
 ## set Commands
@@ -209,7 +211,7 @@ set commands:
 $ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set object -h
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
+  target      sAMAccountName, DN or SID of the target
   attribute   name of the attribute
 
 options:
@@ -229,8 +231,8 @@ $ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set owner -h
 usage: bloodyAD set owner [-h] target owner
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
-  owner       sAMAccountName, DN, GUID or SID of the new owner
+  target      sAMAccountName, DN or SID of the target
+  owner       sAMAccountName, DN or SID of the new owner
 
 options:
   -h, --help  show this help message and exit
@@ -244,7 +246,7 @@ $ bloodyAD --host 172.16.1.15 -d bloody.local -u jane.doe -p :70016778cb0524c799
 usage: bloodyAD.py set password [-h] [--oldpass OLDPASS] target newpass
 
 positional arguments:
-  target             sAMAccountName, DN, GUID or SID of the target
+  target             sAMAccountName, DN or SID of the target
   newpass            new password for the target
 
 options:
@@ -254,6 +256,21 @@ options:
 > [!NOTE]
 > You can use `oldpass` to change the password of another user without having any special right on it.
 > (Useful when the target is locked because the password is expired)
+
+### set password
+```ps1
+$ bloodyAD -u Administrator -d bloody -p 'Password123!' --host 192.168.100.3 set restore -h
+usage: bloodyAD.py set restore [-h] [--newName NEWNAME] [--newParent NEWPARENT] target
+
+positional arguments:
+  target                sAMAccountName (or name for GPO) or SID of the target (shouldn't be sAMAccountName if there is a duplicate)
+
+options:
+  -h, --help            show this help message and exit
+  --newName NEWNAME     new name for the restored object (update also sAMAccountName, UPN, SPN...), if not provided will use the last known RDN (default: None)
+  --newParent NEWPARENT
+                        new parent for the restored object, if not provided will use the last known parent (default: None)
+```
 
 ## add Commands
 ```ps1
@@ -272,7 +289,7 @@ add commands:
     groupMember         Adds a new member (user, group, computer) to group
     rbcd                Adds Resource Based Constraint Delegation for service on target, used to impersonate a user on target with service (Requires
                         "Write" permission on target's msDS-AllowedToActOnBehalfOfOtherIdentity and Windows Server >= 2012)
-    shadowCredentials   Adds Key Credentials to target, used to impersonate target with added credentials
+    shadowCredentials   Adds Key Credentials to target (try to find a suitable DC if provided DC is below Win2016), used to impersonate target with added credentials
     uac                 Adds property flags altering user/computer object behavior
     user                Adds a new user
 ```
@@ -299,7 +316,7 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add dcsync
 usage: bloodyAD add dcsync [-h] trustee
 
 positional arguments:
-  trustee     sAMAccountName, DN, GUID or SID of the trustee
+  trustee     sAMAccountName, DN or SID of the trustee
 
 options:
   -h, --help  show this help message and exit
@@ -343,8 +360,8 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add generi
 usage: bloodyAD add genericAll [-h] target trustee
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
-  trustee     sAMAccountName, DN, GUID or SID of the trustee which will have full control on target
+  target      sAMAccountName, DN or SID of the target
+  trustee     sAMAccountName, DN or SID of the trustee which will have full control on target
 
 options:
   -h, --help  show this help message and exit
@@ -356,8 +373,8 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add groupM
 usage: bloodyAD add groupMember [-h] group member
 
 positional arguments:
-  group       sAMAccountName, DN, GUID or SID of the group
-  member      sAMAccountName, DN, GUID or SID of the member
+  group       sAMAccountName, DN or SID of the group
+  member      sAMAccountName, DN or SID of the member
 
 options:
   -h, --help  show this help message and exit
@@ -371,8 +388,8 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add rbcd -
 usage: bloodyAD add rbcd [-h] target service
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
-  service     sAMAccountName, DN, GUID or SID of the service account
+  target      sAMAccountName, DN or SID of the target
+  service     sAMAccountName, DN or SID of the service account
 
 options:
   -h, --help  show this help message and exit
@@ -384,7 +401,7 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add shadow
 usage: bloodyAD add shadowCredentials [-h] [--path PATH] target
 
 positional arguments:
-  target       sAMAccountName, DN, GUID or SID of the target
+  target       sAMAccountName, DN or SID of the target
 
 options:
   -h, --help   show this help message and exit
@@ -402,7 +419,7 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody add uac -h
 usage: bloodyAD add uac [-h] [-f F] target
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
+  target      sAMAccountName, DN or SID of the target
 
 options:
   -h, --help  show this help message and exit
@@ -452,7 +469,7 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove dcs
 usage: bloodyAD remove dcsync [-h] trustee
 
 positional arguments:
-  trustee     sAMAccountName, DN, GUID or SID of the trustee
+  trustee     sAMAccountName, DN or SID of the trustee
 
 options:
   -h, --help  show this help message and exit
@@ -497,8 +514,8 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove gen
 usage: bloodyAD remove genericAll [-h] target trustee
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
-  trustee     sAMAccountName, DN, GUID or SID of the trustee
+  target      sAMAccountName, DN or SID of the target
+  trustee     sAMAccountName, DN or SID of the trustee
 
 options:
   -h, --help  show this help message and exit
@@ -510,8 +527,8 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove gro
 usage: bloodyAD remove groupMember [-h] group member
 
 positional arguments:
-  group       sAMAccountName, DN, GUID or SID of the group
-  member      sAMAccountName, DN, GUID or SID of the member
+  group       sAMAccountName, DN or SID of the group
+  member      sAMAccountName, DN or SID of the member
 
 options:
   -h, --help  show this help message and exit
@@ -523,7 +540,7 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove obj
 usage: bloodyAD remove object [-h] target
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
+  target      sAMAccountName, DN or SID of the target
 
 options:
   -h, --help  show this help message and exit
@@ -535,8 +552,8 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove rbc
 usage: bloodyAD remove rbcd [-h] target service
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
-  service     sAMAccountName, DN, GUID or SID of the service account
+  target      sAMAccountName, DN or SID of the target
+  service     sAMAccountName, DN or SID of the service account
 
 options:
   -h, --help  show this help message and exit
@@ -548,7 +565,7 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove sha
 usage: bloodyAD remove shadowCredentials [-h] [--key KEY] target
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
+  target      sAMAccountName, DN or SID of the target
 
 options:
   -h, --help  show this help message and exit
@@ -561,7 +578,7 @@ $ bloodyAD --host 10.1.0.4 -u bloodyAdmin -p 'Password123!' -d bloody remove uac
 usage: bloodyAD remove uac [-h] [-f F] target
 
 positional arguments:
-  target      sAMAccountName, DN, GUID or SID of the target
+  target      sAMAccountName, DN or SID of the target
 
 options:
   -h, --help  show this help message and exit
