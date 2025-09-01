@@ -257,7 +257,7 @@ options:
 > You can use `oldpass` to change the password of another user without having any special right on it.
 > (Useful when the target is locked because the password is expired)
 
-### set password
+### set restore
 ```ps1
 $ bloodyAD -u Administrator -d bloody -p 'Password123!' --host 192.168.100.3 set restore -h
 usage: bloodyAD.py set restore [-h] [--newName NEWNAME] [--newParent NEWPARENT] target
