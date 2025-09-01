@@ -204,6 +204,7 @@ set commands:
     object              Add/Replace/Delete target's attribute
     owner               Changes target ownership with provided owner (WriteOwner permission required)
     password            Change password of a user/computer
+    restore             Restore a deleted object
 ```
 
 ### set object
