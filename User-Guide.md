@@ -211,20 +211,19 @@ set commands:
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set object -h
 
+usage: bloodyAD.py set object [-h] [-v V] [--raw] [--b64] target attribute
+
 positional arguments:
   target      sAMAccountName, DN or SID of the target
   attribute   name of the attribute
 
 options:
   -h, --help  show this help message and exit
-  -v V        add value if attribute doesn't exist, replace value if attribute exists, delete if no value given, can be called multiple times if multiple values to set (e.g -v
-              HOST/janettePC -v HOST/janettePC.bloody.local) (default: [])
+  -v V        add value if attribute doesn't exist, replace value if attribute exists, delete if no value given, can be called multiple times
+              if multiple values to set (e.g -v HOST/janettePC -v HOST/janettePC.bloody.local) (default: [])
   --raw       if set, will try to send the values provided as is, without any encoding (default: False)
+  --b64       expect base64 values in -v (available only with --raw) (default: False)
 ```
-> [!NOTE]
-> To send binary in LDAP you should provide escaped bytes like this: `--raw -v '\60s\40\C7\BF\20\D0\11\A7h\00\AA\00n\05\29'`
-> Base64 encoded raw value can be retrieved using `get object <object_name> --attr <attr_name> --raw`
-> And can then be converted in escaped bytes: `python3 -c "import base64; decoded = base64.b64decode('<base64_payload>'); print(''.join(f'\\{byte:02X}' for byte in decoded))"`
 
 ### set owner
 ```ps1
