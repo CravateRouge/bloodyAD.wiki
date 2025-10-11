@@ -9,9 +9,20 @@ msDS-Behavior-Version: DS_BEHAVIOR_WIN2016
 
 ## Get Machine Account Quota (MAQ)
 ```
+# For all users
 > python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get object 'DC=crash,DC=lab' --attr ms-DS-MachineAccountQuota                     
 
 ms-DS-MachineAccountQuota: 10
+
+# For our user
+> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get object 'CN=NTDS Quotas,DC=crash,DC=lab' --attr msDS-QuotaEffective
+
+msDS-QuotaEffective: 9
+
+# How many machines already created by our user
+> python bloodyAD.py -u user -p 'totoTOTOtoto1234*' -d crash.lab --host 10.100.10.5 get object 'CN=NTDS Quotas,DC=crash,DC=lab' --attr msDS-QuotaUsed
+
+msDS-QuotaUsed: 1
 ```
 
 ## Get min Password Length
