@@ -45,233 +45,6 @@ Commands:
 ```
 
 # Commands Arguments
-## get Commands
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -c ":bloodyadmin.pem" -s get -h
-
-usage: bloodyAD.py get [-h] {children,dnsDump,membership,object,search,trusts,writable} ...
-
-options:
-  -h, --help            show this help message and exit
-
-get commands:
-  {children,dnsDump,membership,object,search,trusts,writable}
-    children            List children for a given target object
-    dnsDump             Retrieve DNS records of the Active Directory readable/listable by the user
-    membership          Retrieve SID and SAM Account Names of all groups a target belongs to
-    object              Retrieve LDAP attributes for the target object provided, binary data will be outputted in base64
-    search              Search in LDAP database, binary data will be outputed in base64
-    trusts              Display trusts in an ascii tree starting from the DC domain as tree root. A->B means A can auth on B and A-<B means B can auth on A, A-<>B means bidirectionnal
-    writable            Retrieve objects writable by client
-```
-
-### get children
-List children for a given target object:
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get children -h
-
-usage: bloodyAD.py get children [-h] [--target TARGET] [--otype OTYPE] [--direct]
-
-options:
-  -h, --help       show this help message and exit
-  --target TARGET  sAMAccountName, DN or SID of the target (default: DOMAIN)
-  --otype OTYPE    special keyword "useronly" or objectClass of objects to fetch e.g. user, computer, group, trustedDomain, organizationalUnit, container, groupPolicyContainer, msDS-
-                   GroupManagedServiceAccount, etc (default: *)
-  --direct         Fetch only direct children of target (default: False)
-```
-
-### get dnsDump
-Retrieve DNS records of the Active Directory readable/listable by the user:
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get dnsDump -h
-
-usage: bloodyAD get dnsDump [-h] [--zone ZONE] [--no-detail] [--transitive]
-
-options:
-  -h, --help    show this help message and exit
-  --zone ZONE   if set, prints only records in this zone (default: None)
-  --no-detail   if set doesn't include system records such as _ldap, _kerberos, @, etc (default: False)
-  --transitive  if set, try to fetch dns records in AD trusts (you should start from a DC of your user domain to have exhaustive results) (default: False)
-```
-`--zone` can be used e.g. to display only our domain zone `--zone bloody.local`
-
-### get membership
-Retrieve SID and SAM Account Names of all groups a target belongs to:
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get membership -h
-
-usage: bloodyAD get membership [-h] [--no-recurse] target
-
-positional arguments:
-  target        sAMAccountName, DN or SID of the target
-
-options:
-  -h, --help    show this help message and exit
-  --no-recurse  if set, doesn't retrieve groups where target isn't a direct member (default: False)
-```
-If `--no-recurse` is set, and our target `john` belongs to a group `printer admins` which belongs to `Domain Admins`, `Domain Admins` will not be displayed in the result.
-
-### get object
-Retrieve LDAP attributes for the target object provided, binary data will be outputted in base64:
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get object -h
-
-usage: bloodyAD.py get object [-h] [--attr ATTR] [--resolve-sd] [--raw] [--transitive] target
-
-positional arguments:
-  target        sAMAccountName, DN or SID of the target (if you give an empty string "" prints rootDSE)
-
-options:
-  -h, --help    show this help message and exit
-  --attr ATTR   attributes to retrieve separated by a comma, retrieves all the attributes by default (default: *)
-  --resolve-sd  if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default: False)
-  --raw         if set, will return attributes as sent by the server without any formatting, binary data will be outputted in base64 (default: False)
-  --transitive  if set with "--resolve-sd", will try to resolve foreign SID by reaching trusts (default: False)
-```
-Examples:
-```ps1
-# Get group members
-bloodyAD -u john.doe -d bloody -p Password512! --host 192.168.10.2 get object "Domain Admins" --attr member # Get UserAccountControl flags
-
-# Get User account controls (e.g. see if user is locked)
-bloodyAD -u Administrator -d bloody -p Password512! --host 192.168.10.2 get object john.doe --attr userAccountControl
-
-# Read GMSA account password
-bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'gmsaAccount$' --attr msDS-ManagedPassword
-
-# Read LAPS password
-bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'COMPUTER$' --attr ms-Mcs-AdmPwd
-```
-
-### get search
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get search -h
-
-usage: bloodyAD.py get search [-h] [--base BASE] [--filter FILTER] [--attr ATTR] [--resolve-sd] [--raw] [--transitive] [-c C]
-
-options:
-  -h, --help       show this help message and exit
-  --base BASE      DN of the parent object (default: DOMAIN)
-  --filter FILTER  filter to apply to the LDAP search (see Microsoft LDAP filter syntax) (default: (objectClass=*))
-  --attr ATTR      attributes to retrieve separated by a comma (default: *)
-  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default: False)
-  --raw            if set, will return attributes as sent by the server without any formatting, binary data will be outputed in base64 (default: False)
-  --transitive     if set with "--resolve-sd", will try to resolve foreign SID by reaching trusts (default: False)
-  -c C             if set, will use the controls for extended search operations, e.g. "-c 1.2.840.113556.1.4.2064 -c 1.2.840.113556.1.4.2065" to display tombstoned, deleted and recycled
-                   objects and their linked attributes (default: [])
-```
-> [!NOTE]
-> You can filter by binary attributes by giving escaped bytes of data, e.g.:
-> `get search --filter '(attributeSecurityGuid=b\BC\05X\C9\BD\28D\A5\E2\85j\0FL\18\5E)' --attr=ldapDisplayName --base CN=Schema,CN=Configuration,DC=BLOODY,DC=LAB`
-
-### get trusts
-```ps1
-$ bloodyAD -u 'jane.doe' -p 'Password123!' --host 192.168.100.1 -d bloody.lab -v DEBUG get trusts -h
-
-usage: bloodyAD.py get trusts [-h] [--transitive]
-
-options:
-  -h, --help    show this help message and exit
-  --transitive  Try to fetch transitive trusts (you should start from a dc of your user domain to have more complete results) (default: False)
-```
-
-### get writable
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get writable -h
-usage: bloodyAD.py get writable [-h] [--otype {ALL,OU,USER,COMPUTER,GROUP,DOMAIN,GPO}] [--right {ALL,WRITE,CHILD}] [--detail] [--include-del]
-
-options:
-  -h, --help            show this help message and exit
-  --otype {ALL,OU,USER,COMPUTER,GROUP,DOMAIN,GPO}
-                        type of writable object to retrieve (default: ALL)
-  --right {ALL,WRITE,CHILD}
-                        type of right to search (default: ALL)
-  --detail              if set, displays attributes/object types you can write/create for the object (default: False)
-  --include-del         if set, include deleted objects (default: False)
-```
-
-## set Commands
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -c ":bloodyadmin.pem" -s set -h
-
-usage: bloodyAD set [-h] {object,owner,password} ...
-
-options:
-  -h, --help            show this help message and exit
-
-set commands:
-  {object,owner,password}
-    object              Add/Replace/Delete target's attribute
-    owner               Changes target ownership with provided owner (WriteOwner permission required)
-    password            Change password of a user/computer
-    restore             Restore a deleted object
-```
-
-### set object
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set object -h
-
-usage: bloodyAD.py set object [-h] [-v V] [--raw] [--b64] target attribute
-
-positional arguments:
-  target      sAMAccountName, DN or SID of the target
-  attribute   name of the attribute
-
-options:
-  -h, --help  show this help message and exit
-  -v V        add value if attribute doesn't exist, replace value if attribute exists, delete if no value given, can be called multiple times
-              if multiple values to set (e.g -v HOST/janettePC -v HOST/janettePC.bloody.local) (default: [])
-  --raw       if set, will try to send the values provided as is, without any encoding (default: False)
-  --b64       expect base64 values in -v (available only with --raw) (default: False)
-```
-
-### set owner
-```ps1
-$ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set owner -h
-usage: bloodyAD set owner [-h] target owner
-
-positional arguments:
-  target      sAMAccountName, DN or SID of the target
-  owner       sAMAccountName, DN or SID of the new owner
-
-options:
-  -h, --help  show this help message and exit
-```
-> [!WARNING]
-> If you only have [WRITE_OWNER](https://github.com/CravateRouge/bloodyAD/wiki/Access-Control#rights) or SE_TAKE_OWNERSHIP_PRIVILEGE, you can only set yourself as owner. You must have DS-Set-Owner on the domain or SeRestorePrivilege to set any other users as owners (see [MS-ADTS] 6.1.3.5 and [this article](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/take-ownership-of-files-or-other-objects#policy-management))
- 
-### set password
-```ps1
-$ bloodyAD --host 172.16.1.15 -d bloody.local -u jane.doe -p :70016778cb0524c799ac25b439bd6a31 set password -h
-usage: bloodyAD.py set password [-h] [--oldpass OLDPASS] target newpass
-
-positional arguments:
-  target             sAMAccountName, DN or SID of the target
-  newpass            new password for the target
-
-options:
-  -h, --help         show this help message and exit
-  --oldpass OLDPASS  old password of the target, mandatory if you don't have "change password" permission on the target (default: None)
-```
-> [!NOTE]
-> You can use `oldpass` to change the password of another user without having any special right on it.
-> (Useful when the target is locked because the password is expired)
-
-### set restore
-```ps1
-$ bloodyAD -u Administrator -d bloody -p 'Password123!' --host 192.168.100.3 set restore -h
-usage: bloodyAD.py set restore [-h] [--newName NEWNAME] [--newParent NEWPARENT] target
-
-positional arguments:
-  target                sAMAccountName (or name for GPO) or SID of the target (shouldn't be sAMAccountName if there is a duplicate)
-
-options:
-  -h, --help            show this help message and exit
-  --newName NEWNAME     new name for the restored object (update also sAMAccountName, UPN, SPN...), if not provided will use the last known RDN (default: None)
-  --newParent NEWPARENT
-                        new parent for the restored object, if not provided will use the last known parent (default: None)
-```
-
 ## add Commands
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -c ":bloodyadmin.pem" -s add -h
@@ -442,6 +215,151 @@ options:
   --lifetime LIFETIME  lifetime of new user in seconds, if non-zero creates it as a dynamic object (default: 0)
 ```
 
+## get Commands
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -c ":bloodyadmin.pem" -s get -h
+
+usage: bloodyAD.py get [-h] {children,dnsDump,membership,object,search,trusts,writable} ...
+
+options:
+  -h, --help            show this help message and exit
+
+get commands:
+  {children,dnsDump,membership,object,search,trusts,writable}
+    children            List children for a given target object
+    dnsDump             Retrieve DNS records of the Active Directory readable/listable by the user
+    membership          Retrieve SID and SAM Account Names of all groups a target belongs to
+    object              Retrieve LDAP attributes for the target object provided, binary data will be outputted in base64
+    search              Search in LDAP database, binary data will be outputed in base64
+    trusts              Display trusts in an ascii tree starting from the DC domain as tree root. A->B means A can auth on B and A-<B means B can auth on A, A-<>B means bidirectionnal
+    writable            Retrieve objects writable by client
+```
+
+### get children
+List children for a given target object:
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get children -h
+
+usage: bloodyAD.py get children [-h] [--target TARGET] [--otype OTYPE] [--direct]
+
+options:
+  -h, --help       show this help message and exit
+  --target TARGET  sAMAccountName, DN or SID of the target (default: DOMAIN)
+  --otype OTYPE    special keyword "useronly" or objectClass of objects to fetch e.g. user, computer, group, trustedDomain, organizationalUnit, container, groupPolicyContainer, msDS-
+                   GroupManagedServiceAccount, etc (default: *)
+  --direct         Fetch only direct children of target (default: False)
+```
+
+### get dnsDump
+Retrieve DNS records of the Active Directory readable/listable by the user:
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get dnsDump -h
+
+usage: bloodyAD get dnsDump [-h] [--zone ZONE] [--no-detail] [--transitive]
+
+options:
+  -h, --help    show this help message and exit
+  --zone ZONE   if set, prints only records in this zone (default: None)
+  --no-detail   if set doesn't include system records such as _ldap, _kerberos, @, etc (default: False)
+  --transitive  if set, try to fetch dns records in AD trusts (you should start from a DC of your user domain to have exhaustive results) (default: False)
+```
+`--zone` can be used e.g. to display only our domain zone `--zone bloody.local`
+
+### get membership
+Retrieve SID and SAM Account Names of all groups a target belongs to:
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get membership -h
+
+usage: bloodyAD get membership [-h] [--no-recurse] target
+
+positional arguments:
+  target        sAMAccountName, DN or SID of the target
+
+options:
+  -h, --help    show this help message and exit
+  --no-recurse  if set, doesn't retrieve groups where target isn't a direct member (default: False)
+```
+If `--no-recurse` is set, and our target `john` belongs to a group `printer admins` which belongs to `Domain Admins`, `Domain Admins` will not be displayed in the result.
+
+### get object
+Retrieve LDAP attributes for the target object provided, binary data will be outputted in base64:
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get object -h
+
+usage: bloodyAD.py get object [-h] [--attr ATTR] [--resolve-sd] [--raw] [--transitive] target
+
+positional arguments:
+  target        sAMAccountName, DN or SID of the target (if you give an empty string "" prints rootDSE)
+
+options:
+  -h, --help    show this help message and exit
+  --attr ATTR   attributes to retrieve separated by a comma, retrieves all the attributes by default (default: *)
+  --resolve-sd  if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default: False)
+  --raw         if set, will return attributes as sent by the server without any formatting, binary data will be outputted in base64 (default: False)
+  --transitive  if set with "--resolve-sd", will try to resolve foreign SID by reaching trusts (default: False)
+```
+Examples:
+```ps1
+# Get group members
+bloodyAD -u john.doe -d bloody -p Password512! --host 192.168.10.2 get object "Domain Admins" --attr member # Get UserAccountControl flags
+
+# Get User account controls (e.g. see if user is locked)
+bloodyAD -u Administrator -d bloody -p Password512! --host 192.168.10.2 get object john.doe --attr userAccountControl
+
+# Read GMSA account password
+bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'gmsaAccount$' --attr msDS-ManagedPassword
+
+# Read LAPS password
+bloodyAD -u john.doe -d bloody -p Password512 --host 192.168.10.2 get object 'COMPUTER$' --attr ms-Mcs-AdmPwd
+```
+
+### get search
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get search -h
+
+usage: bloodyAD.py get search [-h] [--base BASE] [--filter FILTER] [--attr ATTR] [--resolve-sd] [--raw] [--transitive] [-c C]
+
+options:
+  -h, --help       show this help message and exit
+  --base BASE      DN of the parent object (default: DOMAIN)
+  --filter FILTER  filter to apply to the LDAP search (see Microsoft LDAP filter syntax) (default: (objectClass=*))
+  --attr ATTR      attributes to retrieve separated by a comma (default: *)
+  --resolve-sd     if set, permissions linked to a security descriptor will be resolved (see bloodyAD github wiki/Access-Control for more information) (default: False)
+  --raw            if set, will return attributes as sent by the server without any formatting, binary data will be outputed in base64 (default: False)
+  --transitive     if set with "--resolve-sd", will try to resolve foreign SID by reaching trusts (default: False)
+  -c C             if set, will use the controls for extended search operations, e.g. "-c 1.2.840.113556.1.4.2064 -c 1.2.840.113556.1.4.2065" to display tombstoned, deleted and recycled
+                   objects and their linked attributes (default: [])
+```
+> [!NOTE]
+> You can filter by binary attributes by giving escaped bytes of data, e.g.:
+> `get search --filter '(attributeSecurityGuid=b\BC\05X\C9\BD\28D\A5\E2\85j\0FL\18\5E)' --attr=ldapDisplayName --base CN=Schema,CN=Configuration,DC=BLOODY,DC=LAB`
+
+### get trusts
+```ps1
+$ bloodyAD -u 'jane.doe' -p 'Password123!' --host 192.168.100.1 -d bloody.lab -v DEBUG get trusts -h
+
+usage: bloodyAD.py get trusts [-h] [--transitive]
+
+options:
+  -h, --help    show this help message and exit
+  --transitive  Try to fetch transitive trusts (you should start from a dc of your user domain to have more complete results) (default: False)
+```
+
+### get writable
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -p 'Password123!' get writable -h
+usage: bloodyAD.py get writable [-h] [--otype {ALL,OU,USER,COMPUTER,GROUP,DOMAIN,GPO}] [--right {ALL,WRITE,CHILD}] [--detail] [--include-del]
+
+options:
+  -h, --help            show this help message and exit
+  --otype {ALL,OU,USER,COMPUTER,GROUP,DOMAIN,GPO}
+                        type of writable object to retrieve (default: ALL)
+  --right {ALL,WRITE,CHILD}
+                        type of right to search (default: ALL)
+  --detail              if set, displays attributes/object types you can write/create for the object (default: False)
+  --include-del         if set, include deleted objects (default: False)
+```
+
 ## remove Commands
 ```ps1
 $ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -c ":bloodyadmin.pem" -s remove -h
@@ -583,4 +501,86 @@ positional arguments:
 options:
   -h, --help  show this help message and exit
   -f F        name of property flag to remove, can be called multiple times if multiple flags to remove (e.g -f LOCKOUT -f ACCOUNTDISABLE) (default: None)
+```
+
+## set Commands
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u bloodyAdmin -c ":bloodyadmin.pem" -s set -h
+
+usage: bloodyAD set [-h] {object,owner,password} ...
+
+options:
+  -h, --help            show this help message and exit
+
+set commands:
+  {object,owner,password}
+    object              Add/Replace/Delete target's attribute
+    owner               Changes target ownership with provided owner (WriteOwner permission required)
+    password            Change password of a user/computer
+    restore             Restore a deleted object
+```
+
+### set object
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set object -h
+
+usage: bloodyAD.py set object [-h] [-v V] [--raw] [--b64] target attribute
+
+positional arguments:
+  target      sAMAccountName, DN or SID of the target
+  attribute   name of the attribute
+
+options:
+  -h, --help  show this help message and exit
+  -v V        add value if attribute doesn't exist, replace value if attribute exists, delete if no value given, can be called multiple times
+              if multiple values to set (e.g -v HOST/janettePC -v HOST/janettePC.bloody.local) (default: [])
+  --raw       if set, will try to send the values provided as is, without any encoding (default: False)
+  --b64       expect base64 values in -v (available only with --raw) (default: False)
+```
+
+### set owner
+```ps1
+$ bloodyAD --host 10.1.0.4 -d bloody -u red.team -p 'Password123!' set owner -h
+usage: bloodyAD set owner [-h] target owner
+
+positional arguments:
+  target      sAMAccountName, DN or SID of the target
+  owner       sAMAccountName, DN or SID of the new owner
+
+options:
+  -h, --help  show this help message and exit
+```
+> [!WARNING]
+> If you only have [WRITE_OWNER](https://github.com/CravateRouge/bloodyAD/wiki/Access-Control#rights) or SE_TAKE_OWNERSHIP_PRIVILEGE, you can only set yourself as owner. You must have DS-Set-Owner on the domain or SeRestorePrivilege to set any other users as owners (see [MS-ADTS] 6.1.3.5 and [this article](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/take-ownership-of-files-or-other-objects#policy-management))
+ 
+### set password
+```ps1
+$ bloodyAD --host 172.16.1.15 -d bloody.local -u jane.doe -p :70016778cb0524c799ac25b439bd6a31 set password -h
+usage: bloodyAD.py set password [-h] [--oldpass OLDPASS] target newpass
+
+positional arguments:
+  target             sAMAccountName, DN or SID of the target
+  newpass            new password for the target
+
+options:
+  -h, --help         show this help message and exit
+  --oldpass OLDPASS  old password of the target, mandatory if you don't have "change password" permission on the target (default: None)
+```
+> [!NOTE]
+> You can use `oldpass` to change the password of another user without having any special right on it.
+> (Useful when the target is locked because the password is expired)
+
+### set restore
+```ps1
+$ bloodyAD -u Administrator -d bloody -p 'Password123!' --host 192.168.100.3 set restore -h
+usage: bloodyAD.py set restore [-h] [--newName NEWNAME] [--newParent NEWPARENT] target
+
+positional arguments:
+  target                sAMAccountName (or name for GPO) or SID of the target (shouldn't be sAMAccountName if there is a duplicate)
+
+options:
+  -h, --help            show this help message and exit
+  --newName NEWNAME     new name for the restored object (update also sAMAccountName, UPN, SPN...), if not provided will use the last known RDN (default: None)
+  --newParent NEWPARENT
+                        new parent for the restored object, if not provided will use the last known parent (default: None)
 ```
