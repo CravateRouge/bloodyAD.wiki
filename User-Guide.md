@@ -501,6 +501,10 @@ options:
 ```
 
 ## msldap Commands
+
+> [!WARNING]
+> Commands below are experimental
+
 ```ps1
 $ bloodyAD -H 10.10.10.10 -d bloody -u admin -p pass msldap -h
 
