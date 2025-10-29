@@ -487,7 +487,7 @@ $ bloodyAD -H 10.10.10.10 -d bloody -u admin -p pass get writable -h
 usage: bloodyAD get writable [-h]
                              [--otype {ALL,OU,USER,COMPUTER,GROUP,DOMAIN,GPO}]
                              [--right {ALL,WRITE,CHILD}] [--detail]
-                             [--include-del]
+                             [--exclude-del] [--bh]
 
 options:
   -h, --help            show this help message and exit
@@ -497,7 +497,9 @@ options:
                         type of right to search (default: ALL)
   --detail              if set, displays attributes/object types you can
                         write/create for the object (default: False)
-  --include-del         if set, include deleted objects (default: False)
+  --exclude-del         if set, exclude deleted objects (default: False)
+  --bh                  if set, creates a BloodHound-compatible Zip file with
+                        the writable objects found (default: False)
 ```
 
 ## msldap Commands
@@ -1831,8 +1833,8 @@ usage: bloodyAD set restore [-h] [--newName NEWNAME] [--newParent NEWPARENT]
                             target
 
 positional arguments:
-  target                sAMAccountName (or name for GPO) or SID of the target
-                        (shouldn't be sAMAccountName if there is a duplicate)
+  target                DN, sAMAccountName (or name for GPO) or SID of the
+                        target (avoid sAMAccountName if there is a duplicate)
 
 options:
   -h, --help            show this help message and exit
